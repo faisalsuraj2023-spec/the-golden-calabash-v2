@@ -11,7 +11,7 @@ const start:Order[]=[
 {id:"TG-1046",name:"Maryam Yusuf",initials:"MY",items:"Fried rice, chicken, plantain",amount:10000,time:"14 min ago",status:"READY"},
 {id:"TG-1045",name:"Abdul Sani",initials:"AS",items:"Ofada rice, ayamase",amount:8500,time:"21 min ago",status:"ON THE WAY"}
 ];
-const food=[["Smoky Party Jollof","Rice",6500,"photo-1604329760661-e71dc83f8f26"],["Pounded Yam & Egusi","Swallow",7500,"photo-1547592180-85f173990554"],["Grilled Suya Chicken","Grills",4800,"photo-1532550907401-a500c9a57435"],["Coconut Fried Rice","Rice",6200,"photo-1512058564366-18510be2db19"],["Nigerian Pepper Soup","Soups",6000,"photo-1547592180-85f173990554"],["Fresh Zobo","Drinks",1200,"photo-1544145945-f90425340c7e"]];
+const food: [string,string,number,string][]=[["Smoky Party Jollof","Rice",6500,"photo-1604329760661-e71dc83f8f26"],["Pounded Yam & Egusi","Swallow",7500,"photo-1547592180-85f173990554"],["Grilled Suya Chicken","Grills",4800,"photo-1532550907401-a500c9a57435"],["Coconut Fried Rice","Rice",6200,"photo-1512058564366-18510be2db19"],["Nigerian Pepper Soup","Soups",6000,"photo-1547592180-85f173990554"],["Fresh Zobo","Drinks",1200,"photo-1544145945-f90425340c7e"]];
 const naira=(n:number)=>"₦"+n.toLocaleString("en-NG");
 export default function App(){
 const[admin,setAdmin]=useState(location.pathname==="/admin"),[orders,setOrders]=useState(start),[tab,setTab]=useState("Overview"),[filter,setFilter]=useState("All orders"),[search,setSearch]=useState(""),[category,setCategory]=useState("All"),[cart,setCart]=useState<number[]>([]),[showCart,setShowCart]=useState(false),[showLogin,setShowLogin]=useState(false),[register,setRegister]=useState(false),[mobile,setMobile]=useState(false);
