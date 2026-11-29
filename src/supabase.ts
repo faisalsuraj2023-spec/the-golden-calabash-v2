@@ -6,5 +6,5 @@ const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as 
 export const supabaseReady = Boolean(supabaseUrl && supabasePublishableKey);
 
 export const supabase = supabaseReady
-  ? createClient(supabaseUrl!, supabasePublishableKey!)
+  ? createClient(supabaseUrl!, supabasePublishableKey!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
