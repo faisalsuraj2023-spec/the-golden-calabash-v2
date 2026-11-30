@@ -89,3 +89,16 @@
 
 /* Super Admin account role controls */
 .super-role-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.super-role-controls select{flex:1;min-width:190px;border:1px solid #e1e3e8;border-radius:6px;background:#fff;padding:10px 12px;font:12px 'DM Sans';color:#29313d}.super-role-controls button{border:1px solid #8d2438;border-radius:6px;background:#8d2438;color:#fff;padding:10px 16px;font:600 11px 'DM Sans';cursor:pointer}.super-role-controls button:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* Super Admin account navigation and Kitchen Staff provisioning */
+#account-roles{scroll-margin-top:24px}
+#foundation{scroll-margin-top:24px}
+.kitchen-account-form{display:grid;gap:10px;padding:18px;margin:0 0 18px;border:1px solid #eadfe2;border-radius:10px;background:#fffaf8}
+.kitchen-account-form h3{font:600 19px 'Playfair Display',serif;margin:0;color:#29212a}
+.kitchen-account-form p,.kitchen-account-form>small{font-size:11px;line-height:1.6;color:#77727a;margin:0}
+.kitchen-account-form label{display:grid;gap:6px;font-size:11px;color:#4e4a52}
+.kitchen-account-form input{width:100%;padding:11px;border:1px solid #e3dce0;border-radius:6px;background:#fff;font:12px 'DM Sans'}
+.kitchen-account-form button{justify-self:start;padding:11px 15px;border:0;border-radius:6px;background:#8d2438;color:white;font:600 11px 'DM Sans'}
+.kitchen-account-form button:disabled{opacity:.6}
+@media(max-width:760px){.admin-side{width:68px}.admin-side button{font-size:0;justify-content:center}.admin-side button svg{width:19px;height:19px}.admin-side button.active{font-size:0}.admin-side button.active svg{flex-shrink:0}}
