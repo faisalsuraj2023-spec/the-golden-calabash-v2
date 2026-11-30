@@ -207,3 +207,59 @@ create trigger trg_enforce_order_update_permissions
 before update on public.orders
 for each row
 execute function private.enforce_order_update_permissions();
+
+-- 3. Allow Finance Manager payment verification without granting order-management access.
+-- The secure verify_bank_transfer_payment RPC validates the payment record first.
+-- Finance staff can then change only payment_status from pending to paid.
+-- Kitchen staff retain their restricted status-only workflow above.
+create or replace function private.enforce_order_update_permissions()
+returns trigger
+language plpgsql
+set search_path = pg_catalog
+as $function$
+begin
+  if private.has_permission('orders.manage') then
+    return new;
+  end if;
+
+  -- Finance staff may update only the payment status when the secure
+  -- payment-verification RPC has already validated the linked payment.
+  if private.has_permission('payments.verify') then
+    if (to_jsonb(new) - array['payment_status', 'updated_at'])
+       is distinct from
+       (to_jsonb(old) - array['payment_status', 'updated_at']) then
+      raise exception 'Finance staff may only update an order payment status.';
+    end if;
+
+    if new.payment_status is distinct from old.payment_status
+       and not (old.payment_status = 'pending' and new.payment_status = 'paid') then
+      raise exception 'Finance staff may only mark a pending payment as paid after verification.';
+    end if;
+
+    new.updated_at := pg_catalog.now();
+    return new;
+  end if;
+
+  if private.has_permission('orders.kitchen_update') then
+    if (to_jsonb(new) - array['status', 'updated_at'])
+       is distinct from
+       (to_jsonb(old) - array['status', 'updated_at']) then
+      raise exception 'Kitchen staff may only update an order status.';
+    end if;
+
+    if new.status is distinct from old.status
+       and not (
+         (old.status = 'approved' and new.status = 'preparing')
+         or
+         (old.status = 'preparing' and new.status = 'ready')
+       ) then
+      raise exception 'Kitchen staff may only move approved orders to preparing and preparing orders to ready.';
+    end if;
+
+    new.updated_at := pg_catalog.now();
+    return new;
+  end if;
+
+  raise exception 'You do not have permission to update restaurant orders.';
+end;
+$function$;
