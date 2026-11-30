@@ -26,6 +26,10 @@ export default function SuperAdminDashboard(){
  const [roleDraft,setRoleDraft]=useState<Record<string,string>>({});
  const [savingRole,setSavingRole]=useState<string|null>(null);
  const [activeSection,setActiveSection]=useState("foundation");
+ const [kitchenName,setKitchenName]=useState("");
+ const [kitchenUsername,setKitchenUsername]=useState("");
+ const [kitchenPassword,setKitchenPassword]=useState("");
+ const [creatingKitchen,setCreatingKitchen]=useState(false);
  const goToSection=(section:string)=>{setActiveSection(section);document.getElementById(section)?.scrollIntoView({behavior:"smooth",block:"start"});};
 
  const checkAccess=useCallback(async(user:any)=>{
@@ -104,6 +108,7 @@ export default function SuperAdminDashboard(){
   setSavingRole(null);
   await Swal.fire({toast:true,position:"top-end",timer:2200,showConfirmButton:false,icon:"success",title:"Account role updated"});
  };
+ const createKitchenAccount=async(e:any)=>{e.preventDefault();if(!supabase)return;setCreatingKitchen(true);const{data,error}=await supabase.functions.invoke("create-kitchen-staff",{body:{full_name:kitchenName,username:kitchenUsername,password:kitchenPassword}});setCreatingKitchen(false);if(error||data?.error){await Swal.fire({icon:"error",title:"Could not create kitchen account",text:data?.error||error?.message||"Please try again."});return;}setKitchenName("");setKitchenUsername("");setKitchenPassword("");await loadFoundation();await Swal.fire({icon:"success",title:"Kitchen staff account created",html:`Username: <b>${data.username}</b><br/>The staff member can now sign in with this username and their password.`});};
  const signOut=async()=>{await supabase?.auth.signOut();location.href=BASE;};
 
  if(loading)return <div className="admin-gate"><p>Checking Super Admin permissions…</p></div>;
@@ -142,7 +147,7 @@ export default function SuperAdminDashboard(){
    </section>
    <section className="admin-orders" id="account-roles">
     <div className="admin-section-head"><div><h2><UserCog size={18}/> Account role management</h2><p>Assign access to registered accounts. Super Admin assignment is reserved for secure owner provisioning.</p></div><span>{accounts.length} accounts</span></div>
-    {accounts.length===0?<div className="admin-empty"><Users size={26}/><p>No registered accounts were returned.</p></div>:accounts.map(account=><article className="admin-order-card" key={account.user_id}>
+    <form className="kitchen-account-form" onSubmit={createKitchenAccount}><h3>Create Kitchen Staff Login</h3><p>Create a separate username-and-password account. No Gmail address is needed for the staff member.</p><label>Staff member name<input required minLength={2} maxLength={80} value={kitchenName} onChange={e=>setKitchenName(e.target.value)} placeholder="e.g. Musa Ibrahim"/></label><label>Username<input required minLength={3} maxLength={24} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,23}" value={kitchenUsername} onChange={e=>setKitchenUsername(e.target.value.toLowerCase())} placeholder="e.g. kitchen01"/></label><label>Temporary password<input required minLength={10} type="password" autoComplete="new-password" value={kitchenPassword} onChange={e=>setKitchenPassword(e.target.value)} placeholder="At least 10 characters"/></label><small>Give the password directly to the staff member and ask them not to share it.</small><button disabled={creatingKitchen}>{creatingKitchen?"Creating account…":"Create Kitchen Staff Account"}</button></form>\n    {accounts.length===0?<div className="admin-empty"><Users size={26}/><p>No registered accounts were returned.</p></div>:accounts.map(account=><article className="admin-order-card" key={account.user_id}>
      <div className="admin-order-head"><div><b>{account.full_name||"Registered account"}</b><small>{account.email||"No email address"} · Joined {new Date(account.created_at).toLocaleDateString("en-NG")}</small></div><strong>{account.role.replace(/_/g," ")}</strong></div>
      <div className="super-role-controls">
       <select aria-label={`Role for ${account.email||account.user_id}`} value={roleDraft[account.user_id]??account.role} onChange={e=>setRoleDraft(old=>({...old,[account.user_id]:e.target.value}))}>
