@@ -57,7 +57,7 @@ try{
  const{data,error}=await supabase.rpc("create_customer_order",{p_customer_name:fullName||user.user_metadata?.full_name||user.email?.split("@")[0]||"Customer",p_customer_phone:phone,p_delivery_address:address,p_customer_note:note,p_payment_method:paymentMethod,p_items:items});
  if(error)throw error;
  if(isBankTransfer){
-  const{error:receiptError}=await supabase.rpc("submit_bank_transfer_receipt",{p_order_id:data,p_receipt_path:uploadedReceiptPath,p_transfer_reference:transferReference.trim()});
+  const{error:receiptError}=await supabase.rpc("submit_bank_transfer_receipt",{p_order_id:data,p_receipt_path:uploadedReceiptPath,p_transfer_reference:transferReference.trim(),p_transfer_bank:bankAccount});
   if(receiptError)throw new Error("Your order was created, but the receipt could not be linked. Please contact the restaurant with order reference "+String(data).slice(0,8).toUpperCase()+". Details: "+receiptError.message);
  }
  setCart([]);setShowCheckout(false);setShowCart(false);setPhone("");setAddress("");setNote("");setTransferReference("");setReceiptFile(null);setBankAccount("opay");
