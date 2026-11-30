@@ -32,7 +32,10 @@ Deno.serve(async (req: Request) => {
     const email = `kitchen.${username}@staff.golden-calabash.invalid`;
     const { data: created, error: createError } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: fullName, staff_username: username, account_type: "kitchen_staff" } });
     if (createError || !created.user) throw new Error(createError?.message || "Could not create staff account.");
-    const { error: roleUpdateError } = await admin.from("user_roles").update({ role: "kitchen_staff" }).eq("user_id", created.user.id);
+    const { error: roleUpdateError } = await admin.from("user_roles").upsert(
+      { user_id: created.user.id, role: "kitchen_staff" },
+      { onConflict: "user_id" }
+    );
     if (roleUpdateError) {
       await admin.auth.admin.deleteUser(created.user.id);
       throw new Error("Account setup failed. No staff account was kept. " + roleUpdateError.message);
