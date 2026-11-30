@@ -102,3 +102,20 @@
 .kitchen-account-form button{justify-self:start;padding:11px 15px;border:0;border-radius:6px;background:#8d2438;color:white;font:600 11px 'DM Sans'}
 .kitchen-account-form button:disabled{opacity:.6}
 @media(max-width:760px){.admin-side{width:68px}.admin-side button{font-size:0;justify-content:center}.admin-side button svg{width:19px;height:19px}.admin-side button.active{font-size:0}.admin-side button.active svg{flex-shrink:0}}
+
+
+/* Bank transfer checkout and receipt validation */
+.bank-transfer-panel{display:grid;gap:11px;margin:12px 0;padding:15px;border:1px solid #ead9d1;border-radius:10px;background:#fffaf6}
+.bank-transfer-panel h4{margin:0;color:#35242a;font:600 17px 'Playfair Display',serif}
+.bank-transfer-panel>p{margin:0;color:#756c70;font-size:11px;line-height:1.6}
+.bank-transfer-panel label{display:grid;gap:6px;color:#51464a;font-size:11px}
+.bank-transfer-panel input,.bank-transfer-panel select{width:100%;min-width:0;padding:10px;border:1px solid #e2d9d6;border-radius:6px;background:#fff;font:12px 'DM Sans'}
+.bank-account-card{display:grid;gap:5px;padding:13px;border-radius:8px;background:#f4ece6;border:1px solid #e9d8cb}
+.bank-account-card small{font-size:9px;letter-spacing:1px;color:#8d2438;font-weight:700}
+.bank-account-card strong{font-size:22px;letter-spacing:1px;color:#33252a}
+.bank-account-card span{font-size:11px;color:#5f5558}
+.receipt-help{font-size:10px;color:#777078;line-height:1.5}
+.receipt-warning{padding:10px;border-left:3px solid #c28a3c;background:#fff4e4;color:#805b2b!important;font-size:10px!important;line-height:1.5}
+.finance-receipt-row{margin-top:10px}
+.finance-receipt-button{border:1px solid #8d2438;border-radius:6px;background:#fff;color:#8d2438;padding:8px 11px;font:600 10px 'DM Sans';cursor:pointer}
+.finance-receipt-button:hover{background:#fff4f5}
