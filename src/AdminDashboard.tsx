@@ -43,7 +43,9 @@ export default function AdminDashboard(){
  const signIn=async(e:any)=>{e.preventDefault();if(!supabase)return;setBusy(true);setError("");const{data,error}=await supabase.auth.signInWithPassword({email:email.trim().toLowerCase(),password});if(error)setError(error.message);else{setSession(data.session);await checkAccess(data.user);}setBusy(false);};
  const signOut=async()=>{await supabase?.auth.signOut();location.href=BASE;};
  const updateStatus=async(order:Order,status:string)=>{
-  if(!supabase||!canManage)return;
+  if(!supabase||!canChangeStatus)return;
+  const allowed=role==="kitchen_staff"?nextStatuses[order.status].filter(s=>["preparing","ready"].includes(s)):nextStatuses[order.status];
+  if(!allowed.includes(status))return;
   const result=await Swal.fire({icon:"question",title:"Update order status?",text:`Order #${order.id.slice(0,8).toUpperCase()} will move from ${label(order.status)} to ${label(status)}.`,showCancelButton:true,confirmButtonText:"Confirm update",confirmButtonColor:"#8d2438"});
   if(!result.isConfirmed)return;
   const{error}=await supabase.from("orders").update({status}).eq("id",order.id);
