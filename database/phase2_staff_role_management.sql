@@ -21,9 +21,9 @@ begin
 
   return query
     select u.id,
-           coalesce(u.email, ''),
-           coalesce(p.full_name, ''),
-           coalesce(ur.role, 'customer'),
+           coalesce(u.email, '')::text,
+           coalesce(p.full_name, '')::text,
+           coalesce(ur.role, 'customer')::text,
            u.created_at
     from auth.users u
     left join public.profiles p on p.id = u.id
