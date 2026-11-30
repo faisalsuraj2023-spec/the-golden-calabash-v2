@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useState} from "react";
 import {supabase} from "./supabase";
-import {ShieldCheck,LogOut,RefreshCw,Users,KeyRound,ClipboardList,LockKeyhole,UserCog} from "lucide-react";
+import FinanceDashboard from "./FinanceDashboard";
+import {ShieldCheck,LogOut,RefreshCw,Users,KeyRound,ClipboardList,LockKeyhole,UserCog,WalletCards} from "lucide-react";
 import Swal from "sweetalert2";
 
 type Role={role_key:string;display_name:string;description:string};
@@ -131,6 +132,7 @@ export default function SuperAdminDashboard(){
    <div className="admin-side-label">SECURITY & GOVERNANCE</div>
    <button className={activeSection==="foundation"?"active":""} onClick={()=>goToSection("foundation")}><LockKeyhole/>Foundation & Security</button>
    <button className={activeSection==="account-roles"?"active":""} onClick={()=>goToSection("account-roles")}><UserCog/>Account Role Management</button>
+   <button className={activeSection==="finance"?"active":""} onClick={()=>goToSection("finance")}><WalletCards/>Finance / Financial Accountant</button>
    <div className="admin-side-bottom"><a href={BASE}>View customer website</a><button onClick={signOut}><LogOut/>Sign out</button></div>
   </aside>
   <main className="admin-content">
@@ -156,6 +158,10 @@ export default function SuperAdminDashboard(){
       <button disabled={savingRole===account.user_id||(roleDraft[account.user_id]??account.role)===account.role} onClick={()=>saveRole(account)}>{savingRole===account.user_id?"Saving…":"Save role"}</button>
      </div>
     </article>)}
+   </section>
+   <section className="admin-orders" id="finance">
+    <div className="admin-section-head"><div><h2><WalletCards size={18}/> Finance & Financial Accountant</h2><p>Payment management and bank-transfer verification, within the Super Admin workspace.</p></div></div>
+    <FinanceDashboard embedded/>
    </section>
    <section className="admin-orders">
     <div className="admin-section-head"><div><h2><KeyRound size={18}/> Permission catalogue</h2><p>Backend permission identifiers prepared for the next modules.</p></div></div>
