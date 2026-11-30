@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useState} from "react";
 import {supabase} from "./supabase";
 import FinanceDashboard from "./FinanceDashboard";
-import {ShieldCheck,LogOut,RefreshCw,Users,KeyRound,ClipboardList,LockKeyhole,UserCog,WalletCards} from "lucide-react";
+import {ShieldCheck,LogOut,RefreshCw,Users,KeyRound,ClipboardList,LockKeyhole,UserCog,WalletCards,ChefHat,Truck,ShoppingBag} from "lucide-react";
 import Swal from "sweetalert2";
 
 type Role={role_key:string;display_name:string;description:string};
@@ -129,7 +129,11 @@ export default function SuperAdminDashboard(){
  return <div className="admin-shell">
   <aside className="admin-side">
    <div className="admin-brand"><ShieldCheck/><span>GOLDEN CALABASH<small>SUPER ADMIN</small></span></div>
-   <div className="admin-side-label">SECURITY & GOVERNANCE</div>
+   <div className="admin-side-label">RESTAURANT OPERATIONS</div>
+   <button onClick={()=>{location.href=BASE+"admin?view=Orders";}}><ShoppingBag/>Orders</button>
+   <button onClick={()=>{location.href=BASE+"admin?view=Kitchen";}}><ChefHat/>Kitchen</button>
+   <button onClick={()=>{location.href=BASE+"admin?view=Delivery";}}><Truck/>Delivery</button>
+   <div className="admin-side-label">MANAGEMENT & FINANCE</div>
    <button className={activeSection==="foundation"?"active":""} onClick={()=>goToSection("foundation")}><LockKeyhole/>Foundation & Security</button>
    <button className={activeSection==="account-roles"?"active":""} onClick={()=>goToSection("account-roles")}><UserCog/>Account Role Management</button>
    <button className={activeSection==="finance"?"active":""} onClick={()=>goToSection("finance")}><WalletCards/>Finance / Financial Accountant</button>
