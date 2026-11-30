@@ -143,7 +143,7 @@ export default function SuperAdminDashboard(){
      <div className="admin-order-head"><div><b>{account.full_name||"Registered account"}</b><small>{account.email||"No email address"} · Joined {new Date(account.created_at).toLocaleDateString("en-NG")}</small></div><strong>{account.role.replace(/_/g," ")}</strong></div>
      <div className="super-role-controls">
       <select aria-label={`Role for ${account.email||account.user_id}`} value={roleDraft[account.user_id]??account.role} onChange={e=>setRoleDraft(old=>({...old,[account.user_id]:e.target.value}))}>
-       {roles.filter(r=>r.role_key!=="super_admin").map(r=><option key={r.role_key} value={r.role_key}>{r.display_name}</option>)}
+       {account.role==="super_admin"&&<option value="super_admin">Super Admin (protected)</option>}{roles.filter(r=>r.role_key!=="super_admin").map(r=><option key={r.role_key} value={r.role_key}>{r.display_name}</option>)}
       </select>
       <button disabled={savingRole===account.user_id||(roleDraft[account.user_id]??account.role)===account.role} onClick={()=>saveRole(account)}>{savingRole===account.user_id?"Saving…":"Save role"}</button>
      </div>
