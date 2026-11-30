@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Redirecting…</title>
+  <script>
+    (function () {
+      var prefix = "/the-golden-calabash-v2";
+      var path = window.location.pathname.slice(prefix.length) || "/";
+      var destination = prefix + "/?p=" + encodeURIComponent(path + window.location.search) + window.location.hash;
+      window.location.replace(destination);
+    })();
+  </script>
+</head>
+<body>Redirecting to The Golden Calabash…</body>
+</html>
