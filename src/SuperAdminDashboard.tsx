@@ -32,12 +32,13 @@ export default function SuperAdminDashboard(){
  },[]);
 
  const loadFoundation=useCallback(async()=>{
-  if(!supabase)return;
+  const client=supabase;
+  if(!client)return;
   const [profile,r,p,a]=await Promise.all([
-   supabase.auth.getUser().then(({data})=>supabase.from("profiles").select("full_name").eq("id",data.user?.id||"").maybeSingle()),
-   supabase.from("app_roles").select("role_key,display_name,description").order("display_name"),
-   supabase.from("app_permissions").select("permission_key,module,description").order("module").order("permission_key"),
-   supabase.from("audit_logs").select("id,action,resource_type,resource_id,created_at,reason").order("created_at",{ascending:false}).limit(8)
+   client.auth.getUser().then(({data})=>client.from("profiles").select("full_name").eq("id",data.user?.id||"").maybeSingle()),
+   client.from("app_roles").select("role_key,display_name,description").order("display_name"),
+   client.from("app_permissions").select("permission_key,module,description").order("module").order("permission_key"),
+   client.from("audit_logs").select("id,action,resource_type,resource_id,created_at,reason").order("created_at",{ascending:false}).limit(8)
   ]);
   if(profile.data?.full_name)setAdminName(profile.data.full_name);
   if(r.error)setError(r.error.message);else setRoles((r.data||[]) as Role[]);
