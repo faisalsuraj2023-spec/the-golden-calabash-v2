@@ -15,7 +15,8 @@ const label=(s:string)=>s.replace(/_/g," ");
 
 export default function AdminDashboard(){
  const [session,setSession]=useState<any>(null),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[authorized,setAuthorized]=useState(false),[role,setRole]=useState(""),[orders,setOrders]=useState<Order[]>([]),[tab,setTab]=useState("Orders"),[error,setError]=useState(""),[filter,setFilter]=useState("all"),[search,setSearch]=useState(""),[deliveryDraft,setDeliveryDraft]=useState<Record<string,{name:string;phone:string;note:string}>>({});
- const canManage=roleCanManageOrders(role);\n const canChangeStatus=canManage||role==="kitchen_staff";
+ const canManage=roleCanManageOrders(role);
+ const canChangeStatus=canManage||role==="kitchen_staff";
  const checkAccess=useCallback(async(user:any)=>{
   if(!supabase||!user){setAuthorized(false);setRole("");return false;}
   const{data,error}=await supabase.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
@@ -49,7 +50,12 @@ export default function AdminDashboard(){
   if(error){await Swal.fire({icon:"error",title:"Update failed",text:error.message});return;}
   await loadOrders();Swal.fire({toast:true,position:"top-end",timer:1800,showConfirmButton:false,icon:"success",title:"Order status updated"});
  };
- const saveDelivery=async(order:Order)=>{\n  if(!supabase||!canManage)return;const d=deliveryDraft[order.id]||{name:order.delivery_partner_name||"",phone:order.delivery_partner_phone||"",note:order.delivery_note||""};\n  const{error}=await supabase.from("orders").update({delivery_partner_name:d.name.trim()||null,delivery_partner_phone:d.phone.trim()||null,delivery_note:d.note.trim()||null}).eq("id",order.id);\n  if(error){await Swal.fire({icon:"error",title:"Could not save delivery details",text:error.message});return;}await loadOrders();Swal.fire({toast:true,position:"top-end",timer:1700,showConfirmButton:false,icon:"success",title:"Delivery assignment saved"});\n };\n const verifyPayment=async(order:Order)=>{
+ const saveDelivery=async(order:Order)=>{
+  if(!supabase||!canManage)return;const d=deliveryDraft[order.id]||{name:order.delivery_partner_name||"",phone:order.delivery_partner_phone||"",note:order.delivery_note||""};
+  const{error}=await supabase.from("orders").update({delivery_partner_name:d.name.trim()||null,delivery_partner_phone:d.phone.trim()||null,delivery_note:d.note.trim()||null}).eq("id",order.id);
+  if(error){await Swal.fire({icon:"error",title:"Could not save delivery details",text:error.message});return;}await loadOrders();Swal.fire({toast:true,position:"top-end",timer:1700,showConfirmButton:false,icon:"success",title:"Delivery assignment saved"});
+ };
+ const verifyPayment=async(order:Order)=>{
   if(!supabase||!session?.user||!["admin","super_admin"].includes(role))return;
   const result=await Swal.fire({icon:"warning",title:"Confirm bank transfer?",text:"Only confirm after checking that the money has arrived in the restaurant bank account.",showCancelButton:true,confirmButtonText:"Yes, payment received",confirmButtonColor:"#8d2438"});
   if(!result.isConfirmed)return;
