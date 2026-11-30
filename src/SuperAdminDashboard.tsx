@@ -25,6 +25,8 @@ export default function SuperAdminDashboard(){
  const [accounts,setAccounts]=useState<Account[]>([]);
  const [roleDraft,setRoleDraft]=useState<Record<string,string>>({});
  const [savingRole,setSavingRole]=useState<string|null>(null);
+ const [activeSection,setActiveSection]=useState("foundation");
+ const goToSection=(section:string)=>{setActiveSection(section);document.getElementById(section)?.scrollIntoView({behavior:"smooth",block:"start"});};
 
  const checkAccess=useCallback(async(user:any)=>{
   if(!supabase||!user){setAuthorized(false);return false;}
@@ -122,13 +124,14 @@ export default function SuperAdminDashboard(){
   <aside className="admin-side">
    <div className="admin-brand"><ShieldCheck/><span>GOLDEN CALABASH<small>SUPER ADMIN</small></span></div>
    <div className="admin-side-label">SECURITY & GOVERNANCE</div>
-   <button className="active"><LockKeyhole/>Foundation & Security</button>
+   <button className={activeSection==="foundation"?"active":""} onClick={()=>goToSection("foundation")}><LockKeyhole/>Foundation & Security</button>
+   <button className={activeSection==="account-roles"?"active":""} onClick={()=>goToSection("account-roles")}><UserCog/>Account Role Management</button>
    <div className="admin-side-bottom"><a href={BASE}>View customer website</a><button onClick={signOut}><LogOut/>Sign out</button></div>
   </aside>
   <main className="admin-content">
    <header className="admin-top"><div><small>PLATFORM GOVERNANCE · {adminName}</small><h1>Welcome, {adminName}</h1></div><div className="admin-top-actions"><button onClick={loadFoundation}><RefreshCw size={16}/> Refresh</button><button onClick={signOut}><LogOut size={16}/> Sign out</button></div></header>
    {error&&<p className="admin-error">{error}</p>}
-   <section className="admin-metrics">
+   <section className="admin-metrics" id="foundation">
     <article><small>Registered roles</small><strong>{roles.length}</strong></article>
     <article><small>Permission keys</small><strong>{permissions.length}</strong></article>
     <article><small>Recent audit events</small><strong>{logs.length}</strong></article>
@@ -137,7 +140,7 @@ export default function SuperAdminDashboard(){
     <div className="admin-section-head"><div><h2><Users size={18}/> Role catalogue</h2><p>Roles currently registered in the platform.</p></div></div>
     {roles.map(r=><article className="admin-order-card" key={r.role_key}><div className="admin-order-head"><b>{r.display_name}</b><strong>{r.role_key}</strong></div><p>{r.description}</p></article>)}
    </section>
-   <section className="admin-orders">
+   <section className="admin-orders" id="account-roles">
     <div className="admin-section-head"><div><h2><UserCog size={18}/> Account role management</h2><p>Assign access to registered accounts. Super Admin assignment is reserved for secure owner provisioning.</p></div><span>{accounts.length} accounts</span></div>
     {accounts.length===0?<div className="admin-empty"><Users size={26}/><p>No registered accounts were returned.</p></div>:accounts.map(account=><article className="admin-order-card" key={account.user_id}>
      <div className="admin-order-head"><div><b>{account.full_name||"Registered account"}</b><small>{account.email||"No email address"} · Joined {new Date(account.created_at).toLocaleDateString("en-NG")}</small></div><strong>{account.role.replace(/_/g," ")}</strong></div>
