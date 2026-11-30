@@ -15,3 +15,5 @@
 
 .admin-top-actions{display:flex;align-items:center;gap:8px}.admin-top-actions>button:last-child{color:#8d2438;border-color:#e8cfd4}@media(max-width:760px){.admin-top-actions{gap:5px}.admin-top-actions>button{padding:8px;font-size:10px}.admin-top-actions>button svg{width:13px}}
 
+
+.admin-delivery-box{display:grid;gap:8px;padding:13px;margin:12px 0;background:#fbf8f4;border:1px solid #eee3d8;border-radius:8px}.admin-delivery-box>b{font-size:11px;color:#78583d}.admin-delivery-box input{width:100%;min-width:0;padding:10px;border:1px solid #e2d8cf;border-radius:5px;background:#fff;font:11px 'DM Sans'}.admin-delivery-box button{justify-self:start;border:0;border-radius:5px;padding:9px 13px;background:#8d2438;color:white;font:11px 'DM Sans'}.admin-delivery-box small{font-size:10px;color:#6b7a6f}
