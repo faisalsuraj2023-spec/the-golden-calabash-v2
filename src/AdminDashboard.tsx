@@ -49,13 +49,13 @@ export default function AdminDashboard(){
   if(!allowed.includes(status))return;
   const result=await Swal.fire({icon:"question",title:"Update order status?",text:`Order #${order.id.slice(0,8).toUpperCase()} will move from ${label(order.status)} to ${label(status)}.`,showCancelButton:true,confirmButtonText:"Confirm update",confirmButtonColor:"#8d2438"});
   if(!result.isConfirmed)return;
-  const{error}=await supabase.from("orders").update({status}).eq("id",order.id);
+  const now=new Date().toISOString();const changes:Record<string,any>={status,updated_at:now};if(status==="out_for_delivery")changes.dispatched_at=now;if(status==="delivered")changes.delivered_at=now;const{error}=await supabase.from("orders").update(changes).eq("id",order.id);
   if(error){await Swal.fire({icon:"error",title:"Update failed",text:error.message});return;}
   await loadOrders();Swal.fire({toast:true,position:"top-end",timer:1800,showConfirmButton:false,icon:"success",title:"Order status updated"});
  };
  const saveDelivery=async(order:Order)=>{
   if(!supabase||!canManage)return;const d=deliveryDraft[order.id]||{name:order.delivery_partner_name||"",phone:order.delivery_partner_phone||"",note:order.delivery_note||""};
-  const{error}=await supabase.from("orders").update({delivery_partner_name:d.name.trim()||null,delivery_partner_phone:d.phone.trim()||null,delivery_note:d.note.trim()||null}).eq("id",order.id);
+  const{error}=await supabase.from("orders").update({delivery_partner_name:d.name.trim()||null,delivery_partner_phone:d.phone.trim()||null,delivery_note:d.note.trim()||null,updated_at:new Date().toISOString()}).eq("id",order.id);
   if(error){await Swal.fire({icon:"error",title:"Could not save delivery details",text:error.message});return;}await loadOrders();Swal.fire({toast:true,position:"top-end",timer:1700,showConfirmButton:false,icon:"success",title:"Delivery assignment saved"});
  };
  const verifyPayment=async(order:Order)=>{
