@@ -1,10 +1,12 @@
 import {useCallback,useEffect,useState} from "react";
 import {supabase} from "./supabase";
-import {ShieldCheck,LogOut,RefreshCw,Users,KeyRound,ClipboardList,LockKeyhole} from "lucide-react";
+import {ShieldCheck,LogOut,RefreshCw,Users,KeyRound,ClipboardList,LockKeyhole,UserCog} from "lucide-react";
+import Swal from "sweetalert2";
 
 type Role={role_key:string;display_name:string;description:string};
 type Permission={permission_key:string;module:string;description:string};
 type Audit={id:string;action:string;resource_type:string;resource_id:string|null;created_at:string;reason:string|null};
+type Account={user_id:string;email:string;full_name:string;role:string;created_at:string};
 
 const BASE=import.meta.env.BASE_URL;
 
@@ -20,6 +22,9 @@ export default function SuperAdminDashboard(){
  const [roles,setRoles]=useState<Role[]>([]);
  const [permissions,setPermissions]=useState<Permission[]>([]);
  const [logs,setLogs]=useState<Audit[]>([]);
+ const [accounts,setAccounts]=useState<Account[]>([]);
+ const [roleDraft,setRoleDraft]=useState<Record<string,string>>({});
+ const [savingRole,setSavingRole]=useState<string|null>(null);
 
  const checkAccess=useCallback(async(user:any)=>{
   if(!supabase||!user){setAuthorized(false);return false;}
@@ -34,16 +39,18 @@ export default function SuperAdminDashboard(){
  const loadFoundation=useCallback(async()=>{
   const client=supabase;
   if(!client)return;
-  const [profile,r,p,a]=await Promise.all([
+  const [profile,r,p,a,u]=await Promise.all([
    client.auth.getUser().then(({data})=>client.from("profiles").select("full_name").eq("id",data.user?.id||"").maybeSingle()),
    client.from("app_roles").select("role_key,display_name,description").order("display_name"),
    client.from("app_permissions").select("permission_key,module,description").order("module").order("permission_key"),
-   client.from("audit_logs").select("id,action,resource_type,resource_id,created_at,reason").order("created_at",{ascending:false}).limit(8)
+   client.from("audit_logs").select("id,action,resource_type,resource_id,created_at,reason").order("created_at",{ascending:false}).limit(8),
+   client.rpc("list_role_management_accounts")
   ]);
   if(profile.data?.full_name)setAdminName(profile.data.full_name);
   if(r.error)setError(r.error.message);else setRoles((r.data||[]) as Role[]);
   if(p.error)setError(p.error.message);else setPermissions((p.data||[]) as Permission[]);
   if(a.error)setError(a.error.message);else setLogs((a.data||[]) as Audit[]);
+  if(u.error)setError(u.error.message);else setAccounts((u.data||[]) as Account[]);
  },[]);
 
  useEffect(()=>{
@@ -57,7 +64,7 @@ export default function SuperAdminDashboard(){
   });
   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>{
    setSession(s);
-   if(!s){setAuthorized(false);setRoles([]);setPermissions([]);setLogs([]);}
+   if(!s){setAuthorized(false);setRoles([]);setPermissions([]);setLogs([]);setAccounts([]);setRoleDraft({});}
    else{setTimeout(async()=>{if(!active)return;const ok=await checkAccess(s.user);if(ok&&active)await loadFoundation();},0);}
   });
   return()=>{active=false;subscription.unsubscribe();};
@@ -76,6 +83,24 @@ export default function SuperAdminDashboard(){
    else await supabase.auth.signOut();
   }
   setBusy(false);
+ };
+ const saveRole=async(account:Account)=>{
+  if(!supabase)return;
+  const nextRole=roleDraft[account.user_id]??account.role;
+  if(nextRole===account.role)return;
+  const confirmation=await Swal.fire({icon:"warning",title:"Change account role?",text:`This will change access for ${account.email||account.user_id} to ${roles.find(r=>r.role_key===nextRole)?.display_name||nextRole}.`,showCancelButton:true,confirmButtonText:"Save role",confirmButtonColor:"#8d2438"});
+  if(!confirmation.isConfirmed)return;
+  setSavingRole(account.user_id);
+  const{error}=await supabase.rpc("assign_role_management_account",{p_user_id:account.user_id,p_role_key:nextRole});
+  if(error){
+   await Swal.fire({icon:"error",title:"Role update failed",text:error.message});
+   setSavingRole(null);
+   return;
+  }
+  await loadFoundation();
+  setRoleDraft(old=>({...old,[account.user_id]:nextRole}));
+  setSavingRole(null);
+  await Swal.fire({toast:true,position:"top-end",timer:2200,showConfirmButton:false,icon:"success",title:"Account role updated"});
  };
  const signOut=async()=>{await supabase?.auth.signOut();location.href=BASE;};
 
@@ -111,6 +136,18 @@ export default function SuperAdminDashboard(){
    <section className="admin-orders">
     <div className="admin-section-head"><div><h2><Users size={18}/> Role catalogue</h2><p>Roles currently registered in the platform.</p></div></div>
     {roles.map(r=><article className="admin-order-card" key={r.role_key}><div className="admin-order-head"><b>{r.display_name}</b><strong>{r.role_key}</strong></div><p>{r.description}</p></article>)}
+   </section>
+   <section className="admin-orders">
+    <div className="admin-section-head"><div><h2><UserCog size={18}/> Account role management</h2><p>Assign access to registered accounts. Super Admin assignment is reserved for secure owner provisioning.</p></div><span>{accounts.length} accounts</span></div>
+    {accounts.length===0?<div className="admin-empty"><Users size={26}/><p>No registered accounts were returned.</p></div>:accounts.map(account=><article className="admin-order-card" key={account.user_id}>
+     <div className="admin-order-head"><div><b>{account.full_name||"Registered account"}</b><small>{account.email||"No email address"} · Joined {new Date(account.created_at).toLocaleDateString("en-NG")}</small></div><strong>{account.role.replace(/_/g," ")}</strong></div>
+     <div className="super-role-controls">
+      <select aria-label={`Role for ${account.email||account.user_id}`} value={roleDraft[account.user_id]??account.role} onChange={e=>setRoleDraft(old=>({...old,[account.user_id]:e.target.value}))}>
+       {roles.filter(r=>r.role_key!=="super_admin").map(r=><option key={r.role_key} value={r.role_key}>{r.display_name}</option>)}
+      </select>
+      <button disabled={savingRole===account.user_id||(roleDraft[account.user_id]??account.role)===account.role} onClick={()=>saveRole(account)}>{savingRole===account.user_id?"Saving…":"Save role"}</button>
+     </div>
+    </article>)}
    </section>
    <section className="admin-orders">
     <div className="admin-section-head"><div><h2><KeyRound size={18}/> Permission catalogue</h2><p>Backend permission identifiers prepared for the next modules.</p></div></div>
