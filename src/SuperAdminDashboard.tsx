@@ -10,6 +10,7 @@ const BASE=import.meta.env.BASE_URL;
 
 export default function SuperAdminDashboard(){
  const [session,setSession]=useState<any>(null);
+ const [adminName,setAdminName]=useState("Faisal");
  const [email,setEmail]=useState("");
  const [password,setPassword]=useState("");
  const [loading,setLoading]=useState(true);
@@ -32,11 +33,13 @@ export default function SuperAdminDashboard(){
 
  const loadFoundation=useCallback(async()=>{
   if(!supabase)return;
-  const [r,p,a]=await Promise.all([
+  const [profile,r,p,a]=await Promise.all([
+   supabase.from("profiles").select("full_name").eq("id",session?.user?.id||"").maybeSingle(),
    supabase.from("app_roles").select("role_key,display_name,description").order("display_name"),
    supabase.from("app_permissions").select("permission_key,module,description").order("module").order("permission_key"),
    supabase.from("audit_logs").select("id,action,resource_type,resource_id,created_at,reason").order("created_at",{ascending:false}).limit(8)
   ]);
+  if(profile.data?.full_name)setAdminName(profile.data.full_name);
   if(r.error)setError(r.error.message);else setRoles((r.data||[]) as Role[]);
   if(p.error)setError(p.error.message);else setPermissions((p.data||[]) as Permission[]);
   if(a.error)setError(a.error.message);else setLogs((a.data||[]) as Audit[]);
@@ -97,7 +100,7 @@ export default function SuperAdminDashboard(){
    <div className="admin-side-bottom"><a href={BASE}>View customer website</a><button onClick={signOut}><LogOut/>Sign out</button></div>
   </aside>
   <main className="admin-content">
-   <header className="admin-top"><div><small>PLATFORM GOVERNANCE</small><h1>Super Admin Control Centre</h1></div><div className="admin-top-actions"><button onClick={loadFoundation}><RefreshCw size={16}/> Refresh</button><button onClick={signOut}><LogOut size={16}/> Sign out</button></div></header>
+   <header className="admin-top"><div><small>PLATFORM GOVERNANCE · {adminName}</small><h1>Welcome, {adminName}</h1></div><div className="admin-top-actions"><button onClick={loadFoundation}><RefreshCw size={16}/> Refresh</button><button onClick={signOut}><LogOut size={16}/> Sign out</button></div></header>
    {error&&<p className="admin-error">{error}</p>}
    <section className="admin-metrics">
     <article><small>Registered roles</small><strong>{roles.length}</strong></article>
