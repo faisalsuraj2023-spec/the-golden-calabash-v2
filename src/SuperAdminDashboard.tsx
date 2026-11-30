@@ -34,7 +34,7 @@ export default function SuperAdminDashboard(){
  const loadFoundation=useCallback(async()=>{
   if(!supabase)return;
   const [profile,r,p,a]=await Promise.all([
-   supabase.from("profiles").select("full_name").eq("id",session?.user?.id||"").maybeSingle(),
+   supabase.auth.getUser().then(({data})=>supabase.from("profiles").select("full_name").eq("id",data.user?.id||"").maybeSingle()),
    supabase.from("app_roles").select("role_key,display_name,description").order("display_name"),
    supabase.from("app_permissions").select("permission_key,module,description").order("module").order("permission_key"),
    supabase.from("audit_logs").select("id,action,resource_type,resource_id,created_at,reason").order("created_at",{ascending:false}).limit(8)
